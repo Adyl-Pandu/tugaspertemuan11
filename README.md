@@ -1,0 +1,63 @@
+# Login App - Flutter & Firebase Authentication
+
+Aplikasi Flutter sederhana dengan login memakai Firebase Authentication (Email/Password).
+
+## Fitur
+
+- Splash Screen, otomatis cek status login
+- Login dengan email dan password
+- Profil: nama, foto, email, status verifikasi, UID, tanggal akun dibuat, login terakhir
+- Logout dari AppBar
+
+## Struktur Folder
+
+```
+lib/
+├── main.dart
+├── firebase_options.dart
+└── pages/
+    ├── splash_page.dart
+    ├── login_page.dart
+    └── home_page.dart
+```
+
+## Langkah Integrasi Firebase
+
+1. Aktifkan **Email/Password** di Firebase Console → Authentication → Sign-in method, lalu tambah user di tab Users.
+
+2. Login Firebase CLI dan tambah package:
+
+```bash
+firebase login
+flutter pub add firebase_core firebase_auth
+```
+
+3. Hubungkan Flutter dengan Firebase (pilih platform android dan web):
+
+```bash
+dart pub global activate flutterfire_cli
+flutterfire configure --project=myapplication-db35a
+```
+
+4. Inisialisasi Firebase di `main()`:
+
+```dart
+WidgetsFlutterBinding.ensureInitialized();
+await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+runApp(const MyApp());
+```
+
+5. Login, ambil data user, dan logout:
+
+```dart
+await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
+final user = FirebaseAuth.instance.currentUser;
+await FirebaseAuth.instance.signOut();
+```
+
+## Menjalankan
+
+```bash
+flutter pub get
+flutter run -d chrome
+```
