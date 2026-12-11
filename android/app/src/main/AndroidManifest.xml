@@ -1,11 +1,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Dibutuhkan Firebase Auth & FCM (juga untuk build release). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Android 13+ wajib minta izin sebelum menampilkan notifikasi. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <application
         android:label="tugaspertemuan8"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
+        <!-- usesCleartextTraffic: izinkan http:// ke backend lokal.
+             Untuk aplikasi produksi gunakan HTTPS dan hapus atribut ini. -->
 
         <activity
             android:name=".MainActivity"
