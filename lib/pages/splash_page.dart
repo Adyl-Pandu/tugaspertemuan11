@@ -1,7 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tugaspertemuan8/notification_service.dart';
 
-import 'home_page.dart';
+import '../screens/dashboard_screen.dart';
 import 'login_page.dart';
 
 class SplashPage extends StatefulWidget {
@@ -27,9 +28,16 @@ class _SplashPageState extends State<SplashPage> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => user == null ? const MyLogin() : const HomePage(),
+        builder: (_) => user == null
+            ? const MyLogin()
+            : DashboardScreen(key: ValueKey(user.uid), user: user),
       ),
     );
+
+    // Navigasi awal sudah selesai. Baru sekarang detail notifikasi dari
+    // cold start boleh dibuka, supaya tidak tertimpa pushReplacement di atas.
+    NotificationService.markUiReady();
+    NotificationService.openPendingDetail();
   }
 
   @override
