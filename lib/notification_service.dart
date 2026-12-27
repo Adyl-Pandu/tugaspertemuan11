@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tugaspertemuan8/api/api_service.dart';
 import 'package:tugaspertemuan8/firebase_options.dart';
 import 'package:tugaspertemuan8/notification_detail_screen.dart';
+import 'package:tugaspertemuan8/screens/chat_room_screen.dart';
 
 /// Kunci global Navigator, supaya kita bisa pindah halaman
 /// dari luar widget (misalnya saat notifikasi di-klik).
@@ -153,6 +154,11 @@ class NotificationService {
     // [Materi 9] Beri tahu Dashboard bahwa ada pesan masuk (perbarui badge).
     _foregroundController.add(message);
 
+    // [Materi 10] Pesan dari chat yang SEDANG DIBUKA → tidak perlu pop-up,
+    // ruang chat sudah memperbarui dirinya lewat stream di atas.
+    final isChat = message.data['type'] == 'chat';
+    if (isChat && message.data['chat_id'] == '${ChatRoomScreen.activeChatId}') return;
+
     final notification = message.notification;
 
     // Dukung juga pesan data-only yang tidak punya bagian "notification".
@@ -164,9 +170,11 @@ class NotificationService {
     if (title.isEmpty && body.isEmpty) return;
 
     await _localNotif.show(
-      id:
-          message.messageId?.hashCode ??
-          DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
+      // [Materi 10] id sama per chat → notifikasi chat yang sama saling menggantikan
+      id: isChat
+          ? 100000 + (int.tryParse('${message.data['chat_id']}') ?? 0)
+          : message.messageId?.hashCode ??
+              DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
       title: title.isEmpty ? null : title,
       body: body.isEmpty ? null : body,
       notificationDetails: NotificationDetails(
@@ -242,11 +250,22 @@ class NotificationService {
     _openDetailNow(data);
   }
 
+  /// [Materi 10] Notifikasi chat (type = "chat") membuka RUANG CHAT.
   static void _openDetailNow(Map<String, dynamic> data) {
     void push() {
-      navigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => NotificationDetailScreen(data: data)),
-      );
+      final Widget page;
+      if (data['type'] == 'chat') {
+        final chatId = int.parse('${data['chat_id']}');
+        if (ChatRoomScreen.activeChatId == chatId) return; // sudah terbuka
+        page = ChatRoomScreen(
+          chatId: chatId,
+          title: '${data['chat_title'] ?? data['title']}',
+          avatarSeed: int.tryParse('${data['sender_id']}') ?? chatId,
+        );
+      } else {
+        page = NotificationDetailScreen(data: data);
+      }
+      navigatorKey.currentState?.push(MaterialPageRoute(builder: (_) => page));
     }
 
     // Jika Navigator belum siap (aplikasi baru start), tunggu frame pertama.
